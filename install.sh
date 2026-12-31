@@ -306,9 +306,14 @@ unpack_archive() {
     top_name="$(basename "$entry")"
   done
 
+  # Strip only when a single nested package root contains the expected layout
+  # (bin/ or build/auto-ai). A flat archive whose only top entry is bin/ must
+  # not be stripped.
   strip=0
   if [ "$top_count" -eq 1 ] && [ -d "${stage}/${top_name}" ]; then
-    strip=1
+    if [ -d "${stage}/${top_name}/bin" ] || [ -e "${stage}/${top_name}/build/auto-ai" ]; then
+      strip=1
+    fi
   fi
   rm -rf "$stage"
 
