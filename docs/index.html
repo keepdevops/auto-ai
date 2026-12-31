@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>auto-ai — Scatter/gather scraper with local LLM extraction</title>
+  <meta name="description" content="auto-ai is a scatter/gather web scraper with pluggable local LLM extraction: a C++ libcurl/llama.cpp binary and a Python pipeline using Playwright, RSS, and ChromaDB. By Bret Kuhne, Coficube LLC." />
+  <meta name="author" content="Bret Kuhne, Coficube LLC" />
+  <link rel="canonical" href="https://keepdevops.github.io/auto-ai/" />
+  <meta property="og:title" content="auto-ai — Scatter/gather scraper with local LLM extraction" />
+  <meta property="og:description" content="Scrape URLs and extract structured fields with on-device models. The Python pipeline stores results in ChromaDB; the C++ binary prints an Aggregator summary." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://keepdevops.github.io/auto-ai/" />
+  <meta property="og:image" content="https://keepdevops.github.io/auto-ai/assets/mark.svg" />
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="auto-ai home">
+        <img src="assets/mark.svg" width="34" height="34" alt="" />
+        auto-ai
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#start">Install</a>
+        <a href="https://github.com/keepdevops/auto-ai">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-plane" aria-hidden="true">
+        <img src="assets/mark.svg" width="512" height="512" alt="" />
+      </div>
+      <div class="wrap">
+        <div class="hero-inner">
+          <div class="brand-lockup">
+            <img src="assets/mark.svg" width="64" height="64" alt="" />
+            <span>auto-ai</span>
+          </div>
+          <h1 id="hero-title">Scatter, extract, gather—on your machine.</h1>
+          <p class="lede">
+            A scatter/gather web scraper with pluggable local LLM extraction: scrape URLs and pull structured fields with on-device models—no cloud API required. The Python path stores in ChromaDB; the C++ binary prints an Aggregator summary.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#start">Install</a>
+            <a class="btn btn-ghost" href="https://github.com/keepdevops/auto-ai">View on GitHub</a>
+          </div>
+          <p class="owner-line">By <strong>Bret Kuhne</strong>, Coficube LLC · All rights reserved</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="kicker">Key features</p>
+        <h2 id="features-title">What auto-ai actually does.</h2>
+        <p class="section-lead">
+          Claims below match the shipped product—not aspirational copy. Source is private; this site is the public install face.
+        </p>
+        <ul class="feature-list">
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Two runtimes, overlapping YAML</h3>
+              <p>
+                A C++ binary (<code>auto-ai</code>) uses libcurl and llama.cpp for a scrape + extract loop, then
+                an Aggregator summary. A Python pipeline adds async workers, Playwright, RSS, ChromaDB, and a
+                safety layer. Both can load YAML config, but they do not share the same target shape (see How it works).
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Sequential scatter / gather queues</h3>
+              <p>
+                Tasks flow scrape queue → scraper workers → extract queue → LLM extractors →
+                result queue → gather. Thread counts come from scraper / extractor settings in config.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Pluggable local LLM backends</h3>
+              <p>
+                C++ CLI: <code>--backend auto|llama_cpp|llama_server|mlx_lm</code>.
+                Python also exposes <code>fallback</code> and <code>pool</code> backends
+                (OpenAI-compatible <code>llama_server</code>, Apple Silicon <code>mlx_lm</code>).
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Python: Static HTTP, Playwright, RSS → ChromaDB</h3>
+              <p>
+                Static HTTP, Playwright, and RSS engines scrape pages. Per-role schemas write to a local
+                ChromaDB collection. Roles live under <code>roles:</code> in YAML.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>C++: libcurl scrape, Aggregator summary</h3>
+              <p>
+                The C++ path scrapes with libcurl only (no Playwright/RSS). It reads a top-level
+                <code>targets:</code> list from YAML—not <code>roles:</code>.
+                Without <code>--url</code> or top-level targets, it falls back to a demo task
+                (<code>https://example.com</code>) and ends with an Aggregator summary—no ChromaDB.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Safety layer on the Python path</h3>
+              <p>
+                JIT task tokens, a route interceptor with schema / allowlist / policy / HITL,
+                and JSONL audit logs gate scrape, extract, and store stages.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <h3>Optional web UI and Docker</h3>
+              <p>
+                An Express web UI is available in the full distribution. Docker Compose can serve that UI
+                behind Caddy.
+              </p>
+            </div>
+          </li>
+        </ul>
+        <ul class="role-tags" aria-label="Primary stack tags">
+          <li>libcurl</li>
+          <li>llama.cpp</li>
+          <li>Playwright</li>
+          <li>RSS</li>
+          <li>ChromaDB</li>
+          <li>pixi</li>
+          <li>CMake</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="kicker">How it works</p>
+        <h2 id="how-title">Scrape → extract → gather.</h2>
+        <p class="section-lead">
+          Both runtimes use the same queue order. Python roles and ChromaDB storage are Python-only;
+          the C++ binary gathers into an in-memory Aggregator and prints a summary.
+        </p>
+        <figure class="pipeline-figure">
+          <img src="assets/pipeline.svg" width="960" height="300" alt="Sequential pipeline: ScraperTasks to scrape_queue, scrapers, extract_queue, extractors, result_queue, then gather—Python to ChromaDB, C++ to printSummary" />
+        </figure>
+        <p class="pipeline-caption">
+          Sequential scatter/gather flow shared by both runtimes. Python entry runs the role-based
+          pipeline into ChromaDB. C++ entry is the <code>auto-ai</code> binary.
+        </p>
+        <ol class="steps">
+          <li>
+            <h3>Configure targets</h3>
+            <p>
+              <strong>Python:</strong> edit <code>roles:</code> in config (backend, schema,
+              <code>store_collection</code>, nested <code>targets</code>). A top-level <code>targets:</code> list with no
+              <code>roles:</code> becomes a single <code>default</code> role.
+              <strong>C++:</strong> reads only a top-level <code>targets:</code> list (plus backend/scraper keys)—it ignores
+              <code>roles:</code>. Pass <code>--url</code> (and optional <code>--city</code> / <code>--type</code>) or the binary
+              uses the demo URL.
+            </p>
+          </li>
+          <li>
+            <h3>Scatter scrapes</h3>
+            <p>
+              Scraper workers fetch pages, then enqueue raw page data for extraction.
+              Python picks Static HTTP, Playwright, or RSS. C++ always uses libcurl.
+            </p>
+          </li>
+          <li>
+            <h3>Extract with a local LLM</h3>
+            <p>
+              Extractor workers call the configured backend and push structured results onward.
+              Python validates against the role schema and passes stages through the
+              route interceptor and audit log. C++ uses an optional system prompt (no role schema).
+            </p>
+          </li>
+          <li>
+            <h3>Gather</h3>
+            <p>
+              <strong>Python:</strong> upserts into a local ChromaDB collection
+              (no separate Chroma server); per-role LLM logs are written locally.
+              <strong>C++:</strong> drains results into an Aggregator and prints a summary—nothing is written to ChromaDB.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="start" aria-labelledby="start-title">
+      <div class="wrap">
+        <p class="kicker">Install</p>
+        <h2 id="start-title">One-line install from GitHub Releases.</h2>
+        <p class="section-lead">
+          The installer downloads <code>auto-ai-&lt;version&gt;-macos-arm64.tar.gz</code> or
+          <code>…-linux-x86_64.tar.gz</code> plus <code>SHA256SUMS</code> from tag <code>v&lt;version&gt;</code>,
+          verifies the checksum, unpacks to <code>~/.auto-ai/&lt;version&gt;/</code>, points
+          <code>~/.auto-ai/current</code> at it, and links <code>auto-ai</code>, <code>auto-ai-rag</code>,
+          and <code>auto-ai-web</code> into <code>~/.local/bin</code>.
+        </p>
+        <ul class="req-list" aria-label="Requirements">
+          <li><strong>Supported installs:</strong> macOS Apple Silicon (arm64) and Linux x86_64.</li>
+          <li><strong>Tools:</strong> <code>curl</code>, <code>tar</code>, <code>python3</code>, and <code>sha256sum</code> or <code>shasum -a 256</code>.</li>
+          <li><strong>Models:</strong> not shipped — set <code>AUTOAI_MODELS_DIR</code> (default documented path: <code>/Users/Shared/llama/models</code>).</li>
+          <li><strong>Source:</strong> private. This repository publishes installers and release binaries only.</li>
+        </ul>
+        <div class="commands">
+          <pre class="command"><code><span class="cmt"># Install latest release (macOS arm64 / Linux x86_64)</span>
+curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash
+
+<span class="cmt"># Preview without writing files</span>
+curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --dry-run
+
+<span class="cmt"># Pin a release (flag or AUTO_AI_VERSION)</span>
+curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --version 1.0.0</code></pre>
+          <pre class="command"><code><span class="cmt"># Ensure ~/.local/bin is on your PATH, then:</span>
+export AUTOAI_MODELS_DIR=/Users/Shared/llama/models
+auto-ai --help
+auto-ai-rag
+auto-ai-web          <span class="cmt"># → http://localhost:3000</span>
+
+<span class="cmt"># Uninstall (removes symlinks + ~/.auto-ai)</span>
+curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --uninstall</code></pre>
+        </div>
+        <p class="quick-note">
+          Post-install creates a venv, installs the bundled wheel, and runs <code>playwright install chromium</code>
+          (on Linux you may also need <code>playwright install-deps chromium</code>).
+          If no GitHub Release exists yet, the installer exits with a clear error.
+        </p>
+        <div class="hero-actions" style="margin-top: 1.5rem;">
+          <a class="btn btn-primary" href="https://github.com/keepdevops/auto-ai">Open the install repo</a>
+          <a class="btn btn-outline" href="https://github.com/keepdevops/auto-ai/blob/main-1/README.md">Read README.md</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="#top">
+            <img src="assets/mark.svg" width="28" height="28" alt="" />
+            auto-ai
+          </a>
+          <p>Scatter/gather scraper with local LLM extraction. Owned by Bret Kuhne, Coficube LLC.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/keepdevops/auto-ai">GitHub (install)</a></li>
+          <li><a href="https://github.com/keepdevops/auto-ai/blob/main-1/README.md">README</a></li>
+          <li><a href="https://github.com/keepdevops/auto-ai/blob/main-1/LICENSE">License</a></li>
+        </ul>
+      </div>
+      <p class="legal">Copyright 2026 Bret Kuhne, Coficube LLC · All rights reserved</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-labelledby="pipe-title pipe-desc">
+  <title id="pipe-title">auto-ai sequential scatter/gather pipeline</title>
+  <desc id="pipe-desc">ScraperTasks flow into scrape_queue, then scraper workers, extract_queue, extractor workers, result_queue, then gather. Python stores in ChromaDB; C++ prints an Aggregator summary.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071412"/>
+      <stop offset="100%" stop-color="#0c1f1c"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5eead4"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="958" height="298" rx="18" fill="none" stroke="rgba(94,234,212,0.18)"/>
+
+  <text x="28" y="36" fill="#99f6e4" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" letter-spacing="0.08em">SCATTER / GATHER — SEQUENTIAL</text>
+
+  <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="12" fill="#ccfbf1">
+    <rect x="24" y="70" width="110" height="56" rx="10" fill="#102821" stroke="#14b8a6"/>
+    <text x="79" y="94" text-anchor="middle" font-weight="600">ScraperTasks</text>
+    <text x="79" y="112" text-anchor="middle" font-size="10" fill="#7dd3c7">URLs / roles</text>
+
+    <rect x="158" y="70" width="110" height="56" rx="10" fill="#102821" stroke="#14b8a6"/>
+    <text x="213" y="94" text-anchor="middle" font-weight="600">scrape_queue</text>
+    <text x="213" y="112" text-anchor="middle" font-size="10" fill="#7dd3c7">fan-out</text>
+
+    <rect x="292" y="70" width="120" height="56" rx="10" fill="#102821" stroke="#2dd4bf"/>
+    <text x="352" y="94" text-anchor="middle" font-weight="600">N scrapers</text>
+    <text x="352" y="112" text-anchor="middle" font-size="10" fill="#7dd3c7">fetch pages</text>
+
+    <rect x="436" y="70" width="110" height="56" rx="10" fill="#102821" stroke="#14b8a6"/>
+    <text x="491" y="94" text-anchor="middle" font-weight="600">extract_queue</text>
+    <text x="491" y="112" text-anchor="middle" font-size="10" fill="#7dd3c7">raw pages</text>
+
+    <rect x="570" y="70" width="120" height="56" rx="10" fill="#102821" stroke="#2dd4bf"/>
+    <text x="630" y="94" text-anchor="middle" font-weight="600">M extractors</text>
+    <text x="630" y="112" text-anchor="middle" font-size="10" fill="#7dd3c7">local LLM</text>
+
+    <rect x="714" y="70" width="110" height="56" rx="10" fill="#102821" stroke="#14b8a6"/>
+    <text x="769" y="94" text-anchor="middle" font-weight="600">result_queue</text>
+    <text x="769" y="112" text-anchor="middle" font-size="10" fill="#7dd3c7">structured</text>
+
+    <rect x="848" y="70" width="88" height="56" rx="10" fill="#134e4a" stroke="#5eead4"/>
+    <text x="892" y="94" text-anchor="middle" font-weight="600">gather</text>
+    <text x="892" y="112" text-anchor="middle" font-size="10" fill="#99f6e4">runtime</text>
+  </g>
+
+  <g stroke="#5eead4" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M134 98 H154"/>
+    <path d="M268 98 H288"/>
+    <path d="M412 98 H432"/>
+    <path d="M546 98 H566"/>
+    <path d="M690 98 H710"/>
+    <path d="M824 98 H844"/>
+  </g>
+
+  <!-- Runtime split under gather — keep boxes inside viewBox -->
+  <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="11" fill="#ccfbf1">
+    <path d="M892 126 V148" stroke="#5eead4" stroke-width="1.5" fill="none"/>
+    <path d="M700 148 H920" stroke="#5eead4" stroke-width="1.5" fill="none"/>
+    <path d="M700 148 V160" stroke="#5eead4" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+    <path d="M920 148 V160" stroke="#5eead4" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+    <rect x="620" y="164" width="160" height="48" rx="10" fill="#102821" stroke="#2dd4bf"/>
+    <text x="700" y="184" text-anchor="middle" font-weight="600">Python</text>
+    <text x="700" y="202" text-anchor="middle" font-size="10" fill="#7dd3c7">ChromaDB · .chroma/</text>
+
+    <rect x="860" y="164" width="76" height="48" rx="10" fill="#102821" stroke="#14b8a6"/>
+    <text x="898" y="184" text-anchor="middle" font-weight="600">C++</text>
+    <text x="898" y="202" text-anchor="middle" font-size="10" fill="#7dd3c7">summary</text>
+  </g>
+
+  <text x="28" y="248" fill="#7dd3c7" font-family="'Figtree', sans-serif" font-size="13">Scrapers: Python = Static HTTP / Playwright / RSS · C++ = libcurl only</text>
+  <text x="28" y="272" fill="#7dd3c7" font-family="'Figtree', sans-serif" font-size="13">Entries: rag_pipeline.py · build/auto-ai (src/main.cpp) · C++ ends with Aggregator::printSummary()</text>
+</svg>
