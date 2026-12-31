@@ -497,7 +497,7 @@ main() {
 
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/auto-ai-install.XXXXXX")"
   # shellcheck disable=SC2064
-  trap 'rm -rf "$tmp"' EXIT
+  trap 'rm -rf "${tmp:-}"' EXIT
 
   archive_path="${tmp}/${archive_name}"
   sums_path="${tmp}/${sums_name}"
