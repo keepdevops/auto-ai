@@ -15,30 +15,51 @@ The product has two runtimes that can both load YAML config, but they do **not**
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash
 ```
 
-The installer detects OS/arch (macOS arm64 first; Linux x86_64 when that asset is published), downloads the latest GitHub Release tarball plus `SHA256SUMS` from `${AUTO_AI_REPO:-keepdevops/auto-ai}`, verifies the checksum, unpacks to `~/.auto-ai/<version>`, and symlinks entry points into `~/.local/bin`.
+The installer detects OS/arch (`macos-arm64` or `linux-x86_64`), downloads the matching asset plus `SHA256SUMS` from `${AUTO_AI_REPO:-keepdevops/auto-ai}` on tag `v<version>`, verifies the checksum (`sha256sum`, or `shasum -a 256` on macOS), unpacks to `~/.auto-ai/<version>/`, points `~/.auto-ai/current` at it, and symlinks:
+
+| Symlink | Target |
+|---------|--------|
+| `~/.local/bin/auto-ai` | `~/.auto-ai/current/bin/auto-ai` |
+| `~/.local/bin/auto-ai-rag` | `~/.auto-ai/current/bin/auto-ai-rag` |
+| `~/.local/bin/auto-ai-web` | `~/.auto-ai/current/bin/auto-ai-web` |
+
+It then creates a venv, installs the bundled wheel, runs `playwright install chromium`, and copies `config/env.example` → `.env` when missing. Models are **not** shipped — set `AUTOAI_MODELS_DIR` (default documented path: `/Users/Shared/llama/models`).
 
 ```bash
 # Preview
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --dry-run
 
-# Pin a version
+# Pin a version (flag or env)
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --version 1.0.0
+AUTO_AI_VERSION=1.0.0 bash install.sh
 ```
 
 If no release exists yet, the installer fails with a clear message.
 
+### After install
+
+```bash
+export AUTOAI_MODELS_DIR=/Users/Shared/llama/models   # or your models path
+auto-ai --help
+auto-ai-rag            # Python pipeline
+auto-ai-web            # Web UI → http://localhost:3000
+```
+
 ## Requirements
 
-- **Supported platforms:** macOS Apple Silicon (arm64); Linux x86_64 when a matching release asset is published
-- **Tools:** `curl`, `tar`, and `sha256sum` or `shasum`
+- **Supported platforms:** macOS Apple Silicon (arm64); Linux x86_64
+- **Tools:** `curl`, `tar`, `python3`, and `sha256sum` or `shasum`
 - **Models:** a local GGUF or mlx 4-bit model (or a running llama-server) for LLM extraction
 - Ensure `~/.local/bin` is on your `PATH`
+- On Linux, Playwright may need `playwright install-deps chromium` for system libraries
 
 ## Uninstall
 
 ```bash
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --uninstall
 ```
+
+Removes the three `~/.local/bin` symlinks, then `~/.auto-ai`.
 
 ## Architecture
 

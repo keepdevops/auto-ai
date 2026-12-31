@@ -214,38 +214,40 @@
         <p class="kicker">Install</p>
         <h2 id="start-title">One-line install from GitHub Releases.</h2>
         <p class="section-lead">
-          The installer detects your OS/arch (macOS arm64 first; Linux x86_64 when a release asset exists),
-          verifies <code>SHA256SUMS</code>, unpacks under <code>~/.auto-ai/&lt;version&gt;</code>, and symlinks
-          entry points into <code>~/.local/bin</code>.
+          The installer downloads <code>auto-ai-&lt;version&gt;-macos-arm64.tar.gz</code> or
+          <code>…-linux-x86_64.tar.gz</code> plus <code>SHA256SUMS</code> from tag <code>v&lt;version&gt;</code>,
+          verifies the checksum, unpacks to <code>~/.auto-ai/&lt;version&gt;/</code>, points
+          <code>~/.auto-ai/current</code> at it, and links <code>auto-ai</code>, <code>auto-ai-rag</code>,
+          and <code>auto-ai-web</code> into <code>~/.local/bin</code>.
         </p>
         <ul class="req-list" aria-label="Requirements">
-          <li><strong>Supported installs:</strong> macOS Apple Silicon (arm64); Linux x86_64 when that release asset is published.</li>
-          <li><strong>Tools:</strong> <code>curl</code>, <code>tar</code>, and <code>sha256sum</code> or <code>shasum</code>.</li>
-          <li><strong>Models:</strong> a local GGUF or mlx 4-bit model for LLM extraction (llama.cpp / mlx-lm / llama-server).</li>
+          <li><strong>Supported installs:</strong> macOS Apple Silicon (arm64) and Linux x86_64.</li>
+          <li><strong>Tools:</strong> <code>curl</code>, <code>tar</code>, <code>python3</code>, and <code>sha256sum</code> or <code>shasum -a 256</code>.</li>
+          <li><strong>Models:</strong> not shipped — set <code>AUTOAI_MODELS_DIR</code> (default documented path: <code>/Users/Shared/llama/models</code>).</li>
           <li><strong>Source:</strong> private. This repository publishes installers and release binaries only.</li>
         </ul>
         <div class="commands">
-          <pre class="command"><code><span class="cmt"># Install latest release (macOS arm64 / Linux x86_64 when available)</span>
+          <pre class="command"><code><span class="cmt"># Install latest release (macOS arm64 / Linux x86_64)</span>
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash
 
 <span class="cmt"># Preview without writing files</span>
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --dry-run
 
-<span class="cmt"># Pin a release tag</span>
+<span class="cmt"># Pin a release (flag or AUTO_AI_VERSION)</span>
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --version 1.0.0</code></pre>
           <pre class="command"><code><span class="cmt"># Ensure ~/.local/bin is on your PATH, then:</span>
+export AUTOAI_MODELS_DIR=/Users/Shared/llama/models
 auto-ai --help
+auto-ai-rag
+auto-ai-web          <span class="cmt"># → http://localhost:3000</span>
 
-<span class="cmt"># Example C++ scrape (needs a local model / llama-server for extraction)</span>
-auto-ai --url https://example.com --city Berlin --type apartment
-
-<span class="cmt"># Uninstall</span>
+<span class="cmt"># Uninstall (removes symlinks + ~/.auto-ai)</span>
 curl -fsSL https://keepdevops.github.io/auto-ai/install.sh | bash -s -- --uninstall</code></pre>
         </div>
         <p class="quick-note">
+          Post-install creates a venv, installs the bundled wheel, and runs <code>playwright install chromium</code>
+          (on Linux you may also need <code>playwright install-deps chromium</code>).
           If no GitHub Release exists yet, the installer exits with a clear error.
-          Release asset contract: <code>auto-ai-&lt;version&gt;-macos-arm64.tar.gz</code> (and Linux when published) plus <code>SHA256SUMS</code>
-          from <code>keepdevops/auto-ai</code>.
         </p>
         <div class="hero-actions" style="margin-top: 1.5rem;">
           <a class="btn btn-primary" href="https://github.com/keepdevops/auto-ai">Open the install repo</a>
