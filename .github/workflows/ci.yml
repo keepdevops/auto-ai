@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main-1, main, master]
+  pull_request:
+    branches: [main-1, main, master]
+
+jobs:
+  install-sh:
+    name: shellcheck + dry-run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      - name: Verify root and docs install.sh match
+        run: diff -u install.sh docs/install.sh
+
+      - name: shellcheck
+        run: shellcheck -x install.sh docs/install.sh
+
+      - name: Dry-run installer
+        run: |
+          chmod +x install.sh
+          ./install.sh --version
+          # Dry-run resolves the latest release. Until the first release exists,
+          # a clear non-zero failure is expected and accepted.
+          set +e
+          out="$(./install.sh --dry-run 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$out"
+          if [ "$status" -eq 0 ]; then
+            echo "Dry-run succeeded (a release is published)."
+          else
+            echo "$out" | grep -Eiq 'No GitHub Release|no release' \
+              || { echo "Unexpected dry-run failure"; exit 1; }
+            echo "Dry-run failed clearly because no release exists yet (OK)."
+          fi
